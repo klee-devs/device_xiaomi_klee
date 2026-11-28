@@ -132,13 +132,13 @@ volume index from 0 to 100.
         <point>0,-1900</point>
         <point>33,-1170</point>
         <point>66,-450</point>
-        <point>100,300</point>
+        <point>100,0</point>
     </volume>
     <volume stream="AUDIO_STREAM_VOICE_CALL" deviceCategory="DEVICE_CATEGORY_EARPIECE">
         <point>0,-1900</point>
         <point>33,-1170</point>
         <point>66,-450</point>
-        <point>100,300</point>
+        <point>100,0</point>
     </volume>
     <volume stream="AUDIO_STREAM_VOICE_CALL" deviceCategory="DEVICE_CATEGORY_EXT_MEDIA"
                                              ref="KLEE_DEFAULT_MEDIA_VOLUME_CURVE"/>
@@ -165,7 +165,7 @@ volume index from 0 to 100.
         <point>20,-2370</point>
         <point>40,-1700</point>
         <point>66,-830</point>
-        <point>100,300</point>
+        <point>100,0</point>
     </volume>
     <volume stream="AUDIO_STREAM_RING" deviceCategory="DEVICE_CATEGORY_EARPIECE"
                                        ref="KLEE_DEFAULT_DEVICE_CATEGORY_EARPIECE_VOLUME_CURVE"/>
@@ -180,7 +180,7 @@ volume index from 0 to 100.
         <point>20,-3340</point>
         <point>40,-2430</point>
         <point>66,-1250</point>
-        <point>100,300</point>
+        <point>100,0</point>
     </volume>
     <volume stream="AUDIO_STREAM_MUSIC" deviceCategory="DEVICE_CATEGORY_EARPIECE"
                                         ref="KLEE_DEFAULT_MEDIA_VOLUME_CURVE"/>
@@ -195,7 +195,7 @@ volume index from 0 to 100.
         <point>20,-2340</point>
         <point>40,-1680</point>
         <point>66,-820</point>
-        <point>100,300</point>
+        <point>100,0</point>
     </volume>
     <volume stream="AUDIO_STREAM_ALARM" deviceCategory="DEVICE_CATEGORY_EARPIECE"
                                         ref="KLEE_DEFAULT_NON_MUTABLE_EARPIECE_VOLUME_CURVE"/>
@@ -210,7 +210,7 @@ volume index from 0 to 100.
         <point>20,-2370</point>
         <point>40,-1700</point>
         <point>66,-830</point>
-        <point>100,300</point>
+        <point>100,0</point>
     </volume>
     <volume stream="AUDIO_STREAM_NOTIFICATION" deviceCategory="DEVICE_CATEGORY_EARPIECE"
                                                ref="KLEE_DEFAULT_DEVICE_CATEGORY_EARPIECE_VOLUME_CURVE"/>
