@@ -37,7 +37,7 @@ binder_status_t tryRegisteringVendorImpl() {
         return STATUS_BAD_VALUE;
     }
 
-    const std::shared_ptr<void> libHandle = ::android::mediautils::loadLibrary(libName.c_str());
+    static const std::shared_ptr<void> libHandle = ::android::mediautils::loadLibrary(libName.c_str());
     if (libHandle == nullptr) {
         LOG(ERROR) << "Failed to load audio parameter parser extension: " << libName;
         return STATUS_BAD_VALUE;
