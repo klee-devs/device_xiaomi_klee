@@ -1,5 +1,5 @@
 on early-init
-    write /proc/sys/kernel/sched_pelt_multiplier 1
+    write /proc/sys/kernel/sched_pelt_multiplier 4
 
 on init
     # Make foreground and background I/O priority different. none-to-rt was
@@ -59,7 +59,7 @@ on init
     write /sys/kernel/ged/hal/loading_base_dvfs_step 259
     write /sys/kernel/ged/hal/dvfs_loading_mode 0
     write /sys/kernel/ged/hal/dcs_mode 64
-    write /sys/kernel/ged/hal/fw_idle 0
+    write /sys/kernel/ged/hal/fw_idle 1
     write /sys/kernel/ged/hal/loading_stride_size 2
     write /sys/kernel/ged/hal/fallback_timing 210
     write /sys/kernel/ged/hal/fallback_interval 1
@@ -78,7 +78,6 @@ on init
 ## Utilization Clamping
     # Tuning
     write /proc/sys/kernel/sched_util_clamp_min_rt_default 0
-    write /proc/sys/kernel/sched_util_clamp_min 128
 
     # Real-Time tasks
     write /dev/cpuctl/rt/cpu.uclamp.latency_sensitive 1
@@ -146,8 +145,6 @@ on property:sys.boot_completed=1
     chmod 0664 /sys/devices/platform/pd-adapter/Charging_Adapter/pd_adapter/verify_process
     start batterysecret
 
-    # Adjust watermark level
-    write /proc/sys/vm/watermark_scale_factor 200
 
     # End boot time tuning
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor "schedutil"
