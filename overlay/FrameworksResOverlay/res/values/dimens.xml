@@ -26,4 +26,8 @@
 
     <!-- Default paddings for content around the corners. -->
     <dimen name="rounded_corner_content_padding">100.0px</dimen>
+
+    <!-- Keep cross-window blur and view background blur cheap on Klee. -->
+    <dimen name="max_window_blur_radius">12.0px</dimen>
+    <dimen name="default_background_blur_radius">24.0dp</dimen>
 </resources>
