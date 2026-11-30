@@ -73,6 +73,17 @@ constexpr char kLowLightFodProperty[] = "persist.sys.xiaomi.udfps_low_light";
 
 constexpr auto kAuthenticationHbmOffDelay = std::chrono::milliseconds(300);
 constexpr int kDisplayEventPollTimeoutMs = 250;
+constexpr auto kFodReleaseTimeout = std::chrono::milliseconds(2000);
+constexpr auto kFodReleasePollInterval = std::chrono::milliseconds(20);
+
+static bool readFodPressStatus(int32_t* value) {
+    std::ifstream file(FOD_STATUS_PATH);
+    if (!file) {
+        return false;
+    }
+    file >> *value;
+    return !file.fail();
+}
 
 template <typename T>
 static bool set(const std::string& path, const T& value) {
@@ -141,6 +152,7 @@ class XiaomiKleeUdfpsHandler : public UdfpsHandler {
 
         mDisplayEventThread = std::thread([this] { displayEventLoop(); });
         mAuthOffThread = std::thread([this] { authenticationOffLoop(); });
+        mFodReleaseThread = std::thread([this] { fodReleaseLoop(); });
     }
 
     ~XiaomiKleeUdfpsHandler() override {
@@ -151,6 +163,11 @@ class XiaomiKleeUdfpsHandler : public UdfpsHandler {
             mAuthOffPending = false;
         }
         mAuthOffCondition.notify_all();
+        {
+            std::lock_guard<std::mutex> lock(mFodReleaseMutex);
+            mFodReleaseStop = true;
+        }
+        mFodReleaseCondition.notify_all();
 
         if (mDisplayEventThread.joinable()) {
             mDisplayEventThread.join();
@@ -158,9 +175,13 @@ class XiaomiKleeUdfpsHandler : public UdfpsHandler {
         if (mAuthOffThread.joinable()) {
             mAuthOffThread.join();
         }
+        if (mFodReleaseThread.joinable()) {
+            mFodReleaseThread.join();
+        }
     }
 
     void onFingerDown(uint32_t /*x*/, uint32_t /*y*/, float /*minor*/, float /*major*/) override {
+        invalidateFodRelease();
         mAuthCompleted.store(false);
         mAuthGeneration.fetch_add(1);
 
@@ -178,11 +199,16 @@ class XiaomiKleeUdfpsHandler : public UdfpsHandler {
     void onFingerUp() override {
         mAuthGeneration.fetch_add(1);
         setFingerDown(false);
-        setFodStatus(FOD_STATUS_OFF);
+        // SystemUI can synthesize an AOD finger-up from a good acquisition while
+        // the physical contact is still held. Keep the FOD touch filter armed
+        // until the panel reports finger-up so the same press cannot land on the
+        // app that was underneath the keyguard.
+        scheduleFodRelease();
     }
 
     void cancel() override {
         LOG(DEBUG) << __func__ << " resetting UDFPS illumination";
+        invalidateFodRelease();
         mAuthCompleted.store(false);
         mAuthGeneration.fetch_add(1);
         setFingerDown(false, LHBM_TARGET_BRIGHTNESS_OFF_AUTH_STOP);
@@ -228,6 +254,85 @@ class XiaomiKleeUdfpsHandler : public UdfpsHandler {
     bool mAuthOffPending = false;
     uint32_t mScheduledAuthGeneration = 0;
     std::chrono::steady_clock::time_point mAuthOffDeadline{};
+
+    std::thread mFodReleaseThread;
+    std::mutex mFodReleaseMutex;
+    std::condition_variable mFodReleaseCondition;
+    bool mFodReleaseStop = false;
+    bool mFodReleasePending = false;
+    uint32_t mScheduledFodReleaseGeneration = 0;
+    std::atomic<uint32_t> mFodReleaseGeneration{0};
+
+    void invalidateFodRelease() {
+        mFodReleaseGeneration.fetch_add(1);
+        {
+            std::lock_guard<std::mutex> lock(mFodReleaseMutex);
+            mFodReleasePending = false;
+        }
+        mFodReleaseCondition.notify_one();
+    }
+
+    void scheduleFodRelease() {
+        const uint32_t generation = mFodReleaseGeneration.load();
+        {
+            std::lock_guard<std::mutex> lock(mFodReleaseMutex);
+            if (mFodReleaseStop) {
+                return;
+            }
+            mScheduledFodReleaseGeneration = generation;
+            mFodReleasePending = true;
+        }
+        mFodReleaseCondition.notify_one();
+    }
+
+    void fodReleaseLoop() {
+        std::unique_lock<std::mutex> lock(mFodReleaseMutex);
+        while (!mFodReleaseStop) {
+            if (!mFodReleasePending) {
+                mFodReleaseCondition.wait(lock, [this] {
+                    return mFodReleaseStop || mFodReleasePending;
+                });
+                continue;
+            }
+
+            const uint32_t generation = mScheduledFodReleaseGeneration;
+            mFodReleasePending = false;
+            lock.unlock();
+
+            const auto deadline = std::chrono::steady_clock::now() + kFodReleaseTimeout;
+            bool releaseFilter = false;
+            while (!mStopRequested.load()) {
+                int32_t status = -1;
+                // If the node is unavailable, keep the current behavior rather
+                // than leaving the filter latched shut indefinitely.
+                if (!readFodPressStatus(&status) || status == FOD_STATUS_OFF) {
+                    releaseFilter = true;
+                    break;
+                }
+                if (mFodReleaseGeneration.load() != generation) {
+                    break;
+                }
+                if (std::chrono::steady_clock::now() >= deadline) {
+                    LOG(WARNING) << "Timed out waiting for physical FOD finger-up";
+                    releaseFilter = true;
+                    break;
+                }
+                std::this_thread::sleep_for(kFodReleasePollInterval);
+            }
+
+            lock.lock();
+            if (mFodReleaseStop || mFodReleaseGeneration.load() != generation) {
+                continue;
+            }
+            lock.unlock();
+
+            if (releaseFilter) {
+                LOG(DEBUG) << "Releasing FOD touch filter after finger-up";
+                setFodStatus(FOD_STATUS_OFF);
+            }
+            lock.lock();
+        }
+    }
 
     void scheduleAuthenticationHbmOff(uint32_t authGeneration) {
         {

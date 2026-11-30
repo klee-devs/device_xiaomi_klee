@@ -147,6 +147,8 @@ vendor.agps.submarine.mode=0
 
 # Fingerprint
 persist.vendor.sys.fp.expolevel=0x88
+persist.vendor.fpc.capture.counts=1
+persist.vendor.fpc.capture.interval.delay=0
 persist.vendor.fingerprint.type=udfps_optical
 persist.vendor.fingerprint.sensor_location=638|2516|105
 
