@@ -152,7 +152,8 @@ PRODUCT_SYSTEM_PROPERTIES += \
     ro.config.media_vol_steps=15
 
 PRODUCT_PACKAGES += \
-    MtkInCallService
+    MtkInCallService \
+    XiaomiDolby
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/audio/audio_effects_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects_config.xml \

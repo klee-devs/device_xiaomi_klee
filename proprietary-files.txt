@@ -1733,17 +1733,31 @@ vendor/lib64/libcodec2_vpp_ve_plugin.so
 vendor/lib64/libvcodec_oal.so
 vendor/lib64/libvcodecdrv_header_stub.so
 
-# Dolby AC-3/E-AC-3 decoding (does not include the Atmos DAX service)
+# Dolby Atmos / AC-3/E-AC-3 / Dolby Vision
 vendor/bin/hw/vendor.dolby.dms.service
+vendor/bin/hw/vendor.dolby.media.c2-default-service-dax
+vendor/etc/dolby/dax-default-spatializer.xml
+vendor/etc/dolby/dax-default.xml
+vendor/etc/dolby/dax-fs19xx-spatializer.xml
+vendor/etc/dolby/dax-fs19xx.xml
 vendor/etc/init/dms-service.rc
+vendor/etc/init/vendor.dolby.media.c2-default-service-dax.rc
 vendor/etc/vintf/manifest/dms-service.xml
+vendor/etc/vintf/manifest/vendor.dolby.media.c2-default-service-dax.xml
 vendor/lib64/libcodec2_soft_ac4dec.so
 vendor/lib64/libcodec2_soft_ddpdec.so
 vendor/lib64/libcodec2_store_dolby.so
 vendor/lib64/libdapparamstorage.so
 vendor/lib64/libdeccfg.so
+vendor/lib64/libdlbdap.so
 vendor/lib64/libdlbdsservice.so
+vendor/lib64/libdlbpreg.so
 vendor/lib64/libdmshal.so
+vendor/lib64/libspatializerparamstorage.so
+vendor/lib64/soundfx/libdlbvolaidl.so
+vendor/lib64/soundfx/libswdapaidl.so
+vendor/lib64/soundfx/libswgamedapaidl.so
+vendor/lib64/soundfx/libswspatializeraidl.so
 vendor/lib64/vendor.dolby.dms-V1-ndk.so
 vendor/lib64/vendor.dolby.hardware.dms@2.0.so
 

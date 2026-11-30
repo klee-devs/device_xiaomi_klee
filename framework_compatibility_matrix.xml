@@ -213,7 +213,7 @@
     <interface>
       <name>IComponentStore</name>
       <instance>dolby</instance>
-      <instance>dolby_audio</instance>
+      <instance>default9</instance>
     </interface>
   </hal>
   <hal format="aidl" optional="true">

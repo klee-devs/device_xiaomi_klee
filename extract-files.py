@@ -208,6 +208,15 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/lib64/libdlbdsservice.so': blob_fixup()
         .replace_needed('libstagefright_foundation.so', 'libstagefright_foundation-v33.so'),
     (
+         'vendor/lib64/soundfx/libswdapaidl.so',
+         'vendor/lib64/soundfx/libswgamedapaidl.so',
+         'vendor/lib64/soundfx/libswspatializeraidl.so'
+    ): blob_fixup()
+        .replace_needed('android.media.audio.common.types-V5-ndk.so', 'android.media.audio.common.types-V3-ndk.so')
+        .replace_needed('libaudio_aidl_conversion_common_ndk.so', 'libaudio_aidl_conversion_common_ndk_prebuilt.so'),
+    'vendor/lib64/soundfx/libdlbvolaidl.so': blob_fixup()
+        .replace_needed('android.media.audio.common.types-V5-ndk.so', 'android.media.audio.common.types-V3-ndk.so'),
+    (
         'vendor/bin/hw/vendor.dolby.media.c2-service-vision',
         'vendor/lib64/c2.dolby.client.so',
     ): blob_fixup()
