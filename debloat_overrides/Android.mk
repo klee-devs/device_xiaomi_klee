@@ -14,10 +14,7 @@ LOCAL_OVERRIDES_MODULES := \
     PhotoTable \
     LocalContactsBackup \
     QuickAccessWallet \
-    LMOFreeform \
-    LMOFreeformSidebar \
     BasicDreams \
-    BluetoothMidiService \
     Stk \
     WallpaperBackup \
     CallLogBackup \
