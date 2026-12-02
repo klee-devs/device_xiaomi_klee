@@ -394,6 +394,8 @@ ro.vendor.sensors.xiaomi.udfps=false
 # Surface Flinger
 debug.sf.disable_client_composition_cache=0
 debug.sf.disable_backpressure=1
+# Use standard Kawase blur instead of dual-filter V2 to reduce RenderEngine passes.
+debug.renderengine.blur_algorithm=kawase
 # Stock uses prediction disabled; Klee's MTK HWC is more stable with blur when off.
 debug.sf.predict_hwc_composition_strategy=0
 debug.sf.early.app.duration=20000000
