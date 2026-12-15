@@ -1,4 +1,4 @@
-# Firmware from missi-user 16 BP2A.250605.031.A3 OS3.0.308.0.WPJMIXM release-keys
+# Firmware from missi-user 17 CP2A.260605.016 17OS4.0.261126.104011852.MTPEGL.S release-keys
 apusys.img;AB
 audio_dsp.img;AB
 ccu.img;AB
@@ -9,7 +9,7 @@ dpm.img;AB
 gpueb.img;AB
 gz.img;AB
 logo.img;AB|dfe50f00be248e380402c438ec0bf4e67536c087
-lk.img;AB|8daa12bb697144e3e08e5af9cb29f94e66b174af
+lk.img;AB|ae951628080e601dca7eeb43fa253ace9a929677
 mcf_ota.img;AB
 mcupm.img;AB
 modem.img;AB
