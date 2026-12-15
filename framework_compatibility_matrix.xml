@@ -224,6 +224,14 @@
     </interface>
   </hal>
   <hal format="aidl" optional="true">
+    <name>vendor.xiaomi.hardware.display.mihwcextension</name>
+    <version>2</version>
+    <interface>
+      <name>IMiHwcExtension</name>
+      <instance>default</instance>
+    </interface>
+  </hal>
+  <hal format="aidl" optional="true">
     <name>vendor.xiaomi.hardware.fingerprintextension</name>
     <version>1</version>
     <interface>
