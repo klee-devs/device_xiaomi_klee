@@ -1,4 +1,4 @@
-# Unpinned blobs from missi-user 16 BP2A.250605.031.A3 OS3.0.308.0.WPJMIXM release-keys
+# Unpinned blobs from klee-user 17 CP2A.260605.016 OS4.0.3.0.XPJMIXM release-keys
 
 # AAL
 vendor/lib64/libaal_cust.so
@@ -985,7 +985,7 @@ vendor/lib64/vendor.xiaomi.hardware.camera.mivimessage-V1-impl.so
 vendor/lib64/vendor.xiaomi.hardware.camera.mivimessage-V1-ndk.so
 vendor/lib64/vendor.xiaomi.hardware.camera.synthetic-V1-ndk.so
 vendor/lib64/vendor.xiaomi.hardware.camera.synthetic-impl.so
-vendor/lib64/vendor.xiaomi.hardware.display.mihwcextension-V1-ndk.so
+vendor/lib64/vendor.xiaomi.hardware.display.mihwcextension-V2-ndk.so
 vendor/lib64/vendor.xiaomi.hardware.postprocservice-V1-impl.so
 vendor/lib64/vendor.xiaomi.hardware.postprocservice-V1-ndk.so
 vendor/lib64/xiaomi.system.hypsys.common-V1-ndk.so
@@ -1384,7 +1384,7 @@ vendor/lib64/android.frameworks.displayservice@1.0.so
 vendor/lib64/vpp_hdrmeta_handler_plugin.so
 
 # DRM (Widevine)
-vendor/apex/com.google.android.widevine.nonupdatable.apex
+vendor/apex/com.google.android.widevine.lazy.apex
 vendor/lib64/liboemcrypto.so
 
 # Fido
@@ -1663,12 +1663,6 @@ odm/lib64/libsecid.so
 odm/lib64/vendor.xiaomi.hardware.idmanager-V1-ndk.so
 vendor/lib64/vendor.xiaomi.hardware.misys.core-V1-ndk.so
 
-# Identity
-vendor/bin/hw/android.hardware.identity-service.mitee@5.0
-vendor/etc/init/android.hardware.identity@5.0-service.mitee.rc
-vendor/etc/permissions/android.hardware.identity_credential.mitee.xml
-vendor/etc/vintf/manifest/android.hardware.identity@5.0-service.mitee.xml
-
 # IMS
 system_ext/bin/vtservice
 system_ext/etc/init/init.vtservice.rc
@@ -1807,12 +1801,9 @@ vendor/lib64/vendor.xiaomi.hardware.aidl.mtdservice-V1-ndk.so
 
 # Neural Networks
 system/etc/public.libraries-mtk.txt
-system_ext/lib64/libapuwareapusys.mtk.so
 system_ext/lib64/libapuwareapusys_v2.mtk.so
 system_ext/lib64/libapuwarehmp.mtk.so
-system_ext/lib64/libapuwareutils.mtk.so
 system_ext/lib64/libapuwareutils_v2.mtk.so
-system_ext/lib64/libapuwarexrp.mtk.so
 system_ext/lib64/libapuwarexrp_v2.mtk.so
 system_ext/lib64/libarmnn_ndk.mtk.so
 system_ext/lib64/libcmdl_ndk.mtk.so
@@ -1838,20 +1829,16 @@ system_ext/lib64/libmvpuop25_mtk_cv.mtk.so
 system_ext/lib64/libmvpuop25_mtk_nn.mtk.so
 system_ext/lib64/libmvpuop_mtk_cv.mtk.so
 system_ext/lib64/libmvpuop_mtk_nn.mtk.so
-system_ext/lib64/libneuron_graph_delegate.mtk.so
 system_ext/lib64/libneuronusdk_adapter.mtk.so;FIX_SONAME
 system_ext/lib64/libnir_neon_driver_ndk.mtk.so
 system_ext/lib64/libtflite_mtk.mtk.so
 system_ext/lib64/vendor.mediatek.hardware.apuware.apusys-V5-ndk.so
-system_ext/lib64/vendor.mediatek.hardware.apuware.apusys@1.0.so
 system_ext/lib64/vendor.mediatek.hardware.apuware.apusys@2.0.so
 system_ext/lib64/vendor.mediatek.hardware.apuware.apusys@2.1.so
 system_ext/lib64/vendor.mediatek.hardware.apuware.hmp@1.0.so
 system_ext/lib64/vendor.mediatek.hardware.apuware.utils-V1-ndk.so
-system_ext/lib64/vendor.mediatek.hardware.apuware.utils@1.0.so
 system_ext/lib64/vendor.mediatek.hardware.apuware.utils@2.0.so
 system_ext/lib64/vendor.mediatek.hardware.apuware.xrp-V1-ndk.so
-system_ext/lib64/vendor.mediatek.hardware.apuware.xrp@1.0.so
 system_ext/lib64/vendor.mediatek.hardware.apuware.xrp@2.0.so
 vendor/bin/hw/android.hardware.neuralnetworks-shim-service-mtk
 vendor/data/model/VEdynamic.dla
