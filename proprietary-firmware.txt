@@ -8,7 +8,7 @@ connsys_wifi.img;AB
 dpm.img;AB
 gpueb.img;AB
 gz.img;AB
-logo.img;AB|dfe50f00be248e380402c438ec0bf4e67536c087
+logo.img;AB|8bb1b061028890cb3855412ba84a3ba77ff2ef2f
 lk.img;AB|ae951628080e601dca7eeb43fa253ace9a929677
 mcf_ota.img;AB
 mcupm.img;AB
