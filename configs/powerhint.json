@@ -394,9 +394,9 @@
     {
       "Name": "GPUBlockBoost",
       "Path": "/sys/kernel/ged/hal/gpu_boost_level",
-      "Values": ["101", "50", "0", "-1"],
+      "Values": ["100", "101", "50", "0", "-1"],
       "ResetOnInit": true,
-      "DefaultIndex": 2
+      "DefaultIndex": 3
     },
     {
       "Name": "PowerHALRenderingState",
@@ -432,30 +432,6 @@
   ],
 "Actions": [
     {
-      "PowerHint": "INTERACTION",
-      "Node": "CPULittleClusterMinFreq",
-      "Duration": 1000,
-      "Value": "1300000"
-    },
-    {
-      "PowerHint": "INTERACTION",
-      "Node": "CPUMidClusterMinFreq",
-      "Duration": 1000,
-      "Value": "1300000"
-    },
-    {
-      "PowerHint": "INTERACTION",
-      "Node": "UclampFGMin",
-      "Duration": 58,
-      "Value": "15"
-    },
-    {
-      "PowerHint": "INTERACTION",
-      "Node": "UclampTAMin",
-      "Duration": 58,
-      "Value": "40"
-    },
-    {
       "PowerHint": "LAUNCH",
       "Node": "CPUBigClusterMinFreq",
       "Duration": 2000,
@@ -488,8 +464,32 @@
     {
       "PowerHint": "LAUNCH",
       "Node": "GPUBlockBoost",
-      "Duration": 5000,
+      "Duration": 2000,
       "Value": "101"
+    },
+    {
+      "PowerHint": "INTERACTION",
+      "Node": "UclampTAMin",
+      "Duration": 200,
+      "Value": "40"
+    },
+    {
+      "PowerHint": "INTERACTION",
+      "Node": "CPUMidClusterMinFreq",
+      "Duration": 200,
+      "Value": "1500000"
+    },
+    {
+      "PowerHint": "INTERACTION",
+      "Node": "CPUBigClusterMinFreq",
+      "Duration": 200,
+      "Value": "1600000"
+    },
+    {
+      "PowerHint": "INTERACTION",
+      "Node": "MemFreq",
+      "Duration": 200,
+      "Value": "4100000000"
     },
     {
       "PowerHint": "FIXED_PERFORMANCE",
@@ -501,7 +501,7 @@
       "PowerHint": "FIXED_PERFORMANCE",
       "Node": "CPUBigClusterMaxFreq",
       "Duration": 0,
-      "Value": "9999999"
+      "Value": "3400000"
     },
     {
       "PowerHint": "FIXED_PERFORMANCE",
@@ -513,7 +513,7 @@
       "PowerHint": "FIXED_PERFORMANCE",
       "Node": "CPUMidClusterMaxFreq",
       "Duration": 0,
-      "Value": "9999999"
+      "Value": "3200000"
     },
     {
       "PowerHint": "FIXED_PERFORMANCE",
@@ -525,7 +525,7 @@
       "PowerHint": "FIXED_PERFORMANCE",
       "Node": "CPULittleClusterMaxFreq",
       "Duration": 0,
-      "Value": "9999999"
+      "Value": "2200000"
     },
     {
       "PowerHint": "FIXED_PERFORMANCE",
@@ -574,18 +574,6 @@
       "Node": "GPUBlockBoost",
       "Duration": 0,
       "Value": "50"
-    },
-    {
-      "PowerHint": "EXPENSIVE_RENDERING",
-      "Node": "CPUBigClusterMinFreq",
-      "Duration": 0,
-      "Value": "2200000"
-    },
-    {
-      "PowerHint": "EXPENSIVE_RENDERING",
-      "Node": "CPUMidClusterMinFreq",
-      "Duration": 0,
-      "Value": "2000000"
     },
     {
       "PowerHint": "EXPENSIVE_RENDERING",
@@ -653,33 +641,51 @@
       "Value": "-1"
     },
     {
+      "PowerHint": "DEVICE_IDLE",
+      "Node": "CPULittleClusterMaxFreq",
+      "Duration": 0,
+      "Value": "1000000"
+    },
+    {
+      "PowerHint": "DEVICE_IDLE",
+      "Node": "CPUMidClusterMaxFreq",
+      "Duration": 0,
+      "Value": "1400000"
+    },
+    {
+      "PowerHint": "DEVICE_IDLE",
+      "Node": "CPUBigClusterMaxFreq",
+      "Duration": 0,
+      "Value": "1600000"
+    },
+    {
       "PowerHint": "GAME",
       "Type": "EndHint",
       "Value": "INTERACTION"
     },
     {
       "PowerHint": "GAME",
-      "Node": "CPULittleClusterMinFreq",
+      "Node": "TopAppCpuset",
       "Duration": 0,
-      "Value": "1500000"
+      "Value": "0-7"
     },
     {
       "PowerHint": "GAME",
-      "Node": "CPUMidClusterMinFreq",
+      "Node": "MemFreq",
       "Duration": 0,
-      "Value": "2000000"
+      "Value": "9999999999"
     },
     {
       "PowerHint": "GAME",
-      "Node": "CPUBigClusterMinFreq",
+      "Node": "UclampTAMin",
       "Duration": 0,
-      "Value": "2200000"
+      "Value": "100"
     },
     {
       "PowerHint": "GAME",
       "Node": "GPUBlockBoost",
       "Duration": 0,
-      "Value": "50"
+      "Value": "100"
     },
     {
       "PowerHint": "DISPLAY_CHANGE",
