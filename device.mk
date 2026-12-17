@@ -18,7 +18,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 # Filtering the generic SurfaceFlinger tag also hides its other non-fatal logs.
 PRODUCT_SYSTEM_PROPERTIES += \
     log.tag.mtk_wfd_page-uncached=FATAL \
-    log.tag.SurfaceFlinger=FATAL
+    log.tag.surfaceflinger=FATAL
 
 # Rootdir
 PRODUCT_PACKAGES += \
