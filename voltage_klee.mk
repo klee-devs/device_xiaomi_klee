@@ -18,6 +18,7 @@ $(call inherit-product, device/xiaomi/klee/device.mk)
 PRODUCT_DEVICE := klee
 PRODUCT_NAME := voltage_klee
 VOLTAGE_BUILD_TYPE := UNOFFICIAL
+EXTRA_UDFPS_ANIMATIONS := true
 PRODUCT_SYSTEM_NAME := klee_global
 PRODUCT_VENDOR_NAME := klee_global
 PRODUCT_ODM_NAME := klee_global
@@ -41,3 +42,6 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
     DeviceProduct=klee_global \
     SystemDevice=klee \
     SystemName=klee_global
+
+# Device-local build-only package override provider removes optional inherited apps.
+PRODUCT_PACKAGES += KleeDebloatOverrides
