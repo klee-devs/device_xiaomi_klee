@@ -61,6 +61,10 @@
     <string name="charging_start_limit_summary">Charging starts at: %1$d%%</string>
     <string name="charging_threshold_error">Start percentage must be lower than stop percentage</string>
     <string name="charging_control_summary">Improve battery lifespan by limiting Charge Percentage</string>
+    <string name="bypass_charging_title">Bypass Charging</string>
+    <string name="bypass_charging_summary">Power the device from the charger without charging the battery. Turns off when unplugged.</string>
+    <string name="bypass_charging_tile_description">Toggle bypass charging while connected to a charger</string>
+    <string name="bypass_charging_tile_unavailable">Connect a charger to use bypass charging</string>
 
     <!-- GameBar Overlay -->
     <string name="game_bar_title">Game Bar</string>
