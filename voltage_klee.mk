@@ -14,6 +14,9 @@ $(call inherit-product, vendor/voltage/config/common.mk)
 # Inherit from klee device
 $(call inherit-product, device/xiaomi/klee/device.mk)
 
+# Voltage build flags
+PRODUCT_CHECK_PREBUILT_MAX_PAGE_SIZE := false
+
 # Device manufacturer
 PRODUCT_DEVICE := klee
 PRODUCT_NAME := voltage_klee
