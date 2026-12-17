@@ -56,7 +56,7 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/google/pixel/pixelstats \
     hardware/google/pixel/power-libperfmgr \
     hardware/google/interfaces \
-    hardware/lineage/interfaces/power-libperfmgr \
+    hardware/voltage/interfaces/power-libperfmgr \
     hardware/mediatek \
     hardware/mediatek/libion_mtk \
     hardware/mediatek/libmtkperf_client \
@@ -140,8 +140,7 @@ PRODUCT_PACKAGES += \
     libextensioneffect
 
 PRODUCT_PACKAGES += \
-    MtkInCallService \
-    HalcyonDolby
+    MtkInCallService
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/audio/audio_effects_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects_config.xml \
@@ -346,6 +345,12 @@ PRODUCT_PACKAGES += \
     SystemUIOverlayKlee \
     TetheringConfigOverlay \
     WifiResourcesOverlayKlee
+
+DEVICE_PACKAGE_OVERLAYS += \
+    $(LOCAL_PATH)/overlay \
+    $(LOCAL_PATH)/overlay-voltage
+
+PRODUCT_ENFORCE_RRO_TARGETS += *
 
 # Parts
 PRODUCT_PACKAGES += \
