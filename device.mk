@@ -15,6 +15,11 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch_with_ven
 # Project ID Quota
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 
+# Filtering the generic SurfaceFlinger tag also hides its other non-fatal logs.
+PRODUCT_SYSTEM_PROPERTIES += \
+    log.tag.mtk_wfd_page-uncached=FATAL \
+    log.tag.SurfaceFlinger=FATAL
+
 # Rootdir
 PRODUCT_PACKAGES += \
     init.connectivity.rc \
