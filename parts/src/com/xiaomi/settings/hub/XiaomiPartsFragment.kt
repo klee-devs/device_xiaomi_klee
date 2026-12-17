@@ -18,7 +18,10 @@ package com.xiaomi.settings.hub
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemProperties
+import android.util.Log
 import androidx.preference.Preference
+import androidx.preference.SwitchPreferenceCompat
 import com.android.settingslib.widget.SettingsBasePreferenceFragment
 import com.xiaomi.settings.R
 import com.xiaomi.settings.battery.ChargingControlActivity
@@ -56,6 +59,19 @@ class XiaomiPartsFragment : SettingsBasePreferenceFragment() {
             startActivity(Intent(context, ChargingControlActivity::class.java))
             true
         }
+
+        findPreference<SwitchPreferenceCompat>(KEY_ZRAM_ENABLED)?.apply {
+            isChecked = SystemProperties.getBoolean(PROP_ZRAM_ENABLED, true)
+            setOnPreferenceChangeListener { _, newValue ->
+                try {
+                    SystemProperties.set(PROP_ZRAM_ENABLED, if (newValue as Boolean) "1" else "0")
+                    true
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to update ZRAM preference", e)
+                    false
+                }
+            }
+        }
     }
 
     companion object {
@@ -64,5 +80,8 @@ class XiaomiPartsFragment : SettingsBasePreferenceFragment() {
         private const val KEY_TOUCH_SAMPLING = "parts_touch_sampling"
         private const val KEY_CORE_CONTROL = "parts_core_control"
         private const val KEY_CHARGING_CONTROL = "parts_charging_control"
+        private const val KEY_ZRAM_ENABLED = "parts_zram_enabled"
+        private const val PROP_ZRAM_ENABLED = "persist.sys.xiaomi.zram_enabled"
+        private const val TAG = "XiaomiParts"
     }
 }

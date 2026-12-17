@@ -315,6 +315,11 @@ $(call inherit-product, device/xiaomi/klee-miuicamera/device.mk)
 PRODUCT_VENDOR_PROPERTIES += \
     vendor.camera.aux.packagelist=com.android.camera
 
+# ZRAM is enabled by default and can be disabled in Xiaomi Parts.
+PRODUCT_SYSTEM_PROPERTIES += \
+    persist.sys.xiaomi.zram_enabled=1 \
+    persist.sys.zram_enabled=1
+
 # MM
 PRODUCT_PACKAGES += \
     init.zram.rc

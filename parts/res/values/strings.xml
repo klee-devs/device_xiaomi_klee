@@ -139,7 +139,12 @@
 
     <!-- Xiaomi Parts Hub -->
     <string name="xiaomi_parts_title">Xiaomi Parts</string>
-    <string name="xiaomi_parts_summary">Back Light, Game Bar, Touch Sampling, Charging Control and Core Control</string>
+    <!-- ZRAM -->
+    <string name="memory_settings_category_title">Memory</string>
+    <string name="zram_enabled_title">ZRAM</string>
+    <string name="zram_enabled_summary">Use compressed RAM as swap. Takes effect after reboot.</string>
+
+    <string name="xiaomi_parts_summary">Back Light, Game Bar, Touch Sampling, Charging Control, Core Control and ZRAM</string>
     <string name="parts_settings_category_title">ilystack27</string>
 
     <!-- RGB Light Settings -->
