@@ -367,6 +367,7 @@ PRODUCT_PACKAGES += \
     XiaomiParts
 
 # Power
+$(call soong_config_set,power_libperfmgr,mode_extension_lib, //$(DEVICE_PATH):libperfmgr-ext-xiaomi)
 PRODUCT_PACKAGES += \
     android.hardware.power-service.lineage-libperfmgr
 
