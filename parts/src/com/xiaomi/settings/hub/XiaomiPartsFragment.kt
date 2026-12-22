@@ -27,6 +27,7 @@ import com.xiaomi.settings.R
 import com.xiaomi.settings.battery.ChargingControlActivity
 import com.xiaomi.settings.corecontrol.CoreControlActivity
 import com.xiaomi.settings.gamebar.GameBarSettingsActivity
+import com.xiaomi.settings.kernelmanager.KernelManagerActivity
 import com.xiaomi.settings.light.LightSettingsActivity
 import com.xiaomi.settings.thermal.ThermalProfileSettingsActivity
 import com.xiaomi.settings.touchsampling.TouchSamplingSettingsActivity
@@ -66,6 +67,11 @@ class XiaomiPartsFragment : SettingsBasePreferenceFragment() {
             true
         }
 
+        findPreference<Preference>(KEY_KERNEL_MANAGER)?.setOnPreferenceClickListener {
+            startActivity(Intent(context, KernelManagerActivity::class.java))
+            true
+        }
+
         findPreference<SwitchPreferenceCompat>(KEY_ZRAM_ENABLED)?.apply {
             isChecked = SystemProperties.getBoolean(PROP_ZRAM_ENABLED, true)
             setOnPreferenceChangeListener { _, newValue ->
@@ -87,6 +93,7 @@ class XiaomiPartsFragment : SettingsBasePreferenceFragment() {
         private const val KEY_TOUCH_SAMPLING = "parts_touch_sampling"
         private const val KEY_CORE_CONTROL = "parts_core_control"
         private const val KEY_CHARGING_CONTROL = "parts_charging_control"
+        private const val KEY_KERNEL_MANAGER = "parts_kernel_manager"
         private const val KEY_ZRAM_ENABLED = "parts_zram_enabled"
         private const val PROP_ZRAM_ENABLED = "persist.sys.xiaomi.zram_enabled"
         private const val TAG = "XiaomiParts"

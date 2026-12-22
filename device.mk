@@ -366,10 +366,6 @@ PRODUCT_ENFORCE_RRO_TARGETS += *
 PRODUCT_PACKAGES += \
     XiaomiParts
 
-# Kernel Manager
-PRODUCT_PACKAGES += \
-    KernelManager
-
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/kernel/ax_kernel_manager.xml:$(TARGET_COPY_OUT_VENDOR)/etc/ax_kernel_manager.xml
 
