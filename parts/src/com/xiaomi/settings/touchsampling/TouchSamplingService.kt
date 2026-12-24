@@ -22,10 +22,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
-import android.os.IBinder
-import android.util.Log
 import android.os.Handler
+import android.os.IBinder
 import android.os.Looper
+import android.util.Log
 import androidx.preference.PreferenceManager
 import com.xiaomi.settings.gamebar.ForegroundAppDetector
 import vendor.xiaomi.hw.touchfeature.ITouchFeature
@@ -35,12 +35,29 @@ class TouchSamplingService : Service() {
     private var mTouchFeature: ITouchFeature? = null
     private var mScreenUnlockReceiver: BroadcastReceiver? = null
     private var mPreferenceChangeListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+    private var mDefaultPreferenceChangeListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
     private var mHandler: Handler? = null
     private var mLastAppliedState = -1
+
+    private val pollRunnable = object : Runnable {
+        override fun run() {
+            val keepPolling = try {
+                checkAndApplyPerAppState()
+            } catch (e: Exception) {
+                Log.e(TAG, "Error during per-app check", e)
+                true
+            }
+            if (keepPolling) {
+                mHandler?.postDelayed(this, POLL_INTERVAL_MS)
+            }
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
         Log.d(TAG, "TouchSamplingService started")
+
+        mHandler = Handler(Looper.getMainLooper())
 
         // Initialize the touchfeature
         initTouchFeature()
@@ -48,14 +65,11 @@ class TouchSamplingService : Service() {
         // Initialize and register the broadcast receiver
         registerScreenUnlockReceiver()
 
-        // Initialize and register the SharedPreferences listener
-        registerPreferenceChangeListener()
+        // Initialize and register the SharedPreferences listeners
+        registerPreferenceChangeListeners()
 
-        // Apply the touch sampling rate initially
-        applyTouchSamplingRateFromPreferences()
-
-        // Start foreground app polling to support per-app auto-enable
-        startForegroundPolling()
+        // Apply the current state and start polling only if per-app mode needs it
+        refreshState()
     }
 
     override fun onStartCommand(
@@ -76,17 +90,22 @@ class TouchSamplingService : Service() {
             unregisterReceiver(mScreenUnlockReceiver)
         }
 
-        // Unregister the SharedPreferences change listener
+        // Unregister the SharedPreferences change listeners
         val sharedPref = getSharedPreferences(
             TouchSamplingSettingsFragment.SHAREDHTSR, Context.MODE_PRIVATE
         )
         if (mPreferenceChangeListener != null) {
             sharedPref.unregisterOnSharedPreferenceChangeListener(mPreferenceChangeListener)
         }
+        if (mDefaultPreferenceChangeListener != null) {
+            PreferenceManager.getDefaultSharedPreferences(this)
+                .unregisterOnSharedPreferenceChangeListener(mDefaultPreferenceChangeListener)
+        }
 
         // Stop the polling handler
         if (mHandler != null) {
             mHandler!!.removeCallbacksAndMessages(null)
+            mHandler = null
         }
 
         applyTouchSamplingRate(0)
@@ -120,7 +139,7 @@ class TouchSamplingService : Service() {
                     // Drop the dedup state so the modes are actually written again,
                     // touch modes may have been reset across suspend/resume.
                     mLastAppliedState = -1
-                    checkAndApplyPerAppState()
+                    refreshState()
                 }
             }
         }
@@ -132,34 +151,34 @@ class TouchSamplingService : Service() {
     }
 
     /**
-     * Registers a SharedPreferences.OnSharedPreferenceChangeListener to monitor
-     * changes in the touch sampling rate setting.
+     * Registers listeners so changing the global toggle or per-app settings
+     * immediately updates the applied mode and polling state.
      */
-    private fun registerPreferenceChangeListener() {
+    private fun registerPreferenceChangeListeners() {
         val sharedPref = getSharedPreferences(
             TouchSamplingSettingsFragment.SHAREDHTSR, Context.MODE_PRIVATE
         )
 
-        mPreferenceChangeListener = SharedPreferences.OnSharedPreferenceChangeListener { sharedPreferences, key ->
-            if (TouchSamplingSettingsFragment.HTSR_STATE == key) {
-                Log.d(TAG, "Preference changed. Reapplying touch sampling rate.")
-                val htsrEnabled = sharedPreferences.getBoolean(key, false)
-                applyTouchSamplingRate(if (htsrEnabled) 1 else 0)
+        mPreferenceChangeListener =
+            SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (TouchSamplingSettingsFragment.HTSR_STATE == key) {
+                    Log.d(TAG, "Touch sampling preference changed. Refreshing state.")
+                    refreshState()
+                }
             }
-        }
-
         sharedPref.registerOnSharedPreferenceChangeListener(mPreferenceChangeListener)
-    }
 
-    /**
-     * Reads the touch sampling rate preference and applies the appropriate state.
-     */
-    private fun applyTouchSamplingRateFromPreferences() {
-        val sharedPref = getSharedPreferences(
-            TouchSamplingSettingsFragment.SHAREDHTSR, Context.MODE_PRIVATE
-        )
-        val htsrEnabled = sharedPref.getBoolean(TouchSamplingSettingsFragment.HTSR_STATE, false)
-        applyTouchSamplingRate(if (htsrEnabled) 1 else 0)
+        val defaultPref = PreferenceManager.getDefaultSharedPreferences(this)
+        mDefaultPreferenceChangeListener =
+            SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (TouchSamplingSettingsFragment.HTSR_AUTO_ENABLE_KEY == key ||
+                    TouchSamplingSettingsFragment.HTSR_APPS_PREF == key
+                ) {
+                    Log.d(TAG, "Per-app touch sampling preference changed. Refreshing state.")
+                    refreshState()
+                }
+            }
+        defaultPref.registerOnSharedPreferenceChangeListener(mDefaultPreferenceChangeListener)
     }
 
     /**
@@ -190,22 +209,24 @@ class TouchSamplingService : Service() {
         }
     }
 
-    private fun startForegroundPolling() {
-        mHandler = Handler(Looper.getMainLooper())
-        val runnable = object : Runnable {
-            override fun run() {
-                try {
-                    checkAndApplyPerAppState()
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error during per-app check", e)
-                }
-                mHandler?.postDelayed(this, 1000)
-            }
+    /**
+     * Re-reads the current preferences, applies the resulting mode immediately,
+     * and schedules foreground polling only while per-app auto-enable is active.
+     */
+    private fun refreshState() {
+        val needsPolling = try {
+            checkAndApplyPerAppState()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error while refreshing touch sampling state", e)
+            true
         }
-        mHandler?.post(runnable)
+        mHandler?.removeCallbacks(pollRunnable)
+        if (needsPolling) {
+            mHandler?.postDelayed(pollRunnable, POLL_INTERVAL_MS)
+        }
     }
 
-    private fun checkAndApplyPerAppState() {
+    private fun checkAndApplyPerAppState(): Boolean {
         // Global setting takes precedence
         val sharedGlobal = getSharedPreferences(
             TouchSamplingSettingsFragment.SHAREDHTSR, Context.MODE_PRIVATE
@@ -213,7 +234,7 @@ class TouchSamplingService : Service() {
         val globalEnabled = sharedGlobal.getBoolean(TouchSamplingSettingsFragment.HTSR_STATE, false)
         if (globalEnabled) {
             applyTouchSamplingRate(1)
-            return
+            return false
         }
 
         // Check per-app auto-enable
@@ -221,18 +242,25 @@ class TouchSamplingService : Service() {
         val autoEnable = defaultPref.getBoolean(TouchSamplingSettingsFragment.HTSR_AUTO_ENABLE_KEY, false)
         if (!autoEnable) {
             applyTouchSamplingRate(0)
-            return
+            return false
         }
 
         val autoApps = defaultPref.getStringSet(TouchSamplingSettingsFragment.HTSR_APPS_PREF, HashSet()) ?: HashSet()
+        if (autoApps.isEmpty()) {
+            applyTouchSamplingRate(0)
+            return false
+        }
+
         val foreground = ForegroundAppDetector.getForegroundPackageName(this)
         val enable = autoApps.contains(foreground)
         applyTouchSamplingRate(if (enable) 1 else 0)
+        return true
     }
 
     companion object {
         private const val TAG = "TouchSamplingService"
         private val DEBUG = Log.isLoggable(TAG, Log.DEBUG)
+        private const val POLL_INTERVAL_MS = 1000L
         private const val TOUCH_GAME_MODE = 0
         private const val TOUCH_SUPER_REPORT = 202
     }
