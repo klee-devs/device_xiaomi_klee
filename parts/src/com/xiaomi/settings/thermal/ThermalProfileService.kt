@@ -5,7 +5,9 @@
 
 package com.xiaomi.settings.thermal
 
+import android.app.ActivityTaskManager
 import android.app.Service
+import android.app.TaskStackListener
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -23,6 +25,7 @@ class ThermalProfileService : Service() {
 
     private var monitorThread: HandlerThread? = null
     private var monitorHandler: Handler? = null
+    private var taskStackListenerRegistered = false
 
     private val monitorRunnable = object : Runnable {
         override fun run() {
@@ -33,12 +36,19 @@ class ThermalProfileService : Service() {
                 canMonitor()
             }
             if (shouldContinue) {
-                val delay = if (isScreenInteractive()) {
-                    MONITOR_INTERVAL
-                } else {
-                    IN_CALL_MONITOR_INTERVAL
-                }
-                monitorHandler?.postDelayed(this, delay)
+                monitorHandler?.postDelayed(this, monitorInterval())
+            }
+        }
+    }
+
+    private val taskStackListener = object : TaskStackListener() {
+        override fun onTaskStackChanged() {
+            requestForegroundUpdate()
+        }
+
+        override fun onTaskFocusChanged(taskId: Int, focused: Boolean) {
+            if (focused) {
+                requestForegroundUpdate()
             }
         }
     }
@@ -73,12 +83,50 @@ class ThermalProfileService : Service() {
             addAction(Intent.ACTION_USER_PRESENT)
         }
         registerReceiver(screenReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        registerTaskStackListener()
         scheduleMonitoring()
+    }
+
+    private fun registerTaskStackListener() {
+        try {
+            ActivityTaskManager.getInstance().registerTaskStackListener(taskStackListener)
+            taskStackListenerRegistered = true
+        } catch (e: Exception) {
+            taskStackListenerRegistered = false
+            Log.w(TAG, "Could not register task stack listener; using polling fallback", e)
+        }
+    }
+
+    private fun unregisterTaskStackListener() {
+        if (!taskStackListenerRegistered) return
+        taskStackListenerRegistered = false
+        try {
+            ActivityTaskManager.getInstance().unregisterTaskStackListener(taskStackListener)
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not unregister task stack listener", e)
+        }
+    }
+
+    private fun requestForegroundUpdate() {
+        if (isScreenInteractive() || isCallActive()) {
+            scheduleMonitoring()
+        }
     }
 
     private fun scheduleMonitoring() {
         monitorHandler?.removeCallbacks(monitorRunnable)
         monitorHandler?.post(monitorRunnable)
+    }
+
+    private fun monitorInterval(): Long {
+        if (!isScreenInteractive()) {
+            return IN_CALL_MONITOR_INTERVAL
+        }
+        return if (taskStackListenerRegistered) {
+            MONITOR_FALLBACK_INTERVAL
+        } else {
+            MONITOR_INTERVAL
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -124,11 +172,13 @@ class ThermalProfileService : Service() {
 
     override fun onDestroy() {
         monitorHandler?.removeCallbacks(monitorRunnable)
-        runCatching { unregisterReceiver(screenReceiver) }
-        ThermalProfileController.restore(this)
-        monitorThread?.quitSafely()
+        val thread = monitorThread
         monitorHandler = null
         monitorThread = null
+        unregisterTaskStackListener()
+        runCatching { unregisterReceiver(screenReceiver) }
+        ThermalProfileController.restore(this)
+        thread?.quitSafely()
         super.onDestroy()
     }
 
@@ -150,6 +200,7 @@ class ThermalProfileService : Service() {
 
         private const val TAG = "ThermalProfileService"
         private const val MONITOR_INTERVAL = 2000L
+        private const val MONITOR_FALLBACK_INTERVAL = 15_000L
         private const val IN_CALL_MONITOR_INTERVAL = 10_000L
         private const val UNKNOWN_PACKAGE = "Unknown"
     }
