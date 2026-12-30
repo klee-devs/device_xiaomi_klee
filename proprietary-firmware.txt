@@ -1,4 +1,4 @@
-# Unpinned blobs from missi-user 16 BP2A.250605.031.A3 OS3.0.309.0.WPJMIXM release-keys
+# Firmware from missi-user 17 CP2A.260605.016 17OS4.0.261126.104011852.MTPEGL.S release-keys
 apusys.img;AB
 audio_dsp.img;AB
 ccu.img;AB
@@ -8,7 +8,7 @@ connsys_wifi.img;AB
 dpm.img;AB
 gpueb.img;AB
 gz.img;AB
-logo.img;AB|1239d9148ba32392d7f8e332e77f363ac8af48c6
+logo.img;AB
 lk.img;AB|ae951628080e601dca7eeb43fa253ace9a929677
 mcf_ota.img;AB
 mcupm.img;AB

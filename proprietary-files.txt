@@ -559,6 +559,14 @@ vendor/lib64/libremosaic_wrapper.so
 vendor/lib64/libshadowhook.so
 vendor/lib64/libultrahdr_mtk.so
 vendor/lib64/libvividhdr.so
+vendor/lib64/mt6899/chagallov13bultra_mipi_raw_IdxMgr.so;SYMLINK=vendor/lib64/chagallov13bultra_mipi_raw_IdxMgr.so
+vendor/lib64/mt6899/chagallov13bultra_mipi_raw_tuning.so;SYMLINK=vendor/lib64/chagallov13bultra_mipi_raw_tuning.so
+vendor/lib64/mt6899/chagallovx8000wide_mipi_raw_IdxMgr.so;SYMLINK=vendor/lib64/chagallovx8000wide_mipi_raw_IdxMgr.so
+vendor/lib64/mt6899/chagallovx8000wide_mipi_raw_tuning.so;SYMLINK=vendor/lib64/chagallovx8000wide_mipi_raw_tuning.so
+vendor/lib64/mt6899/chagalls5kjn5tele_mipi_raw_IdxMgr.so;SYMLINK=vendor/lib64/chagalls5kjn5tele_mipi_raw_IdxMgr.so
+vendor/lib64/mt6899/chagalls5kjn5tele_mipi_raw_tuning.so;SYMLINK=vendor/lib64/chagalls5kjn5tele_mipi_raw_tuning.so
+vendor/lib64/mt6899/chagalls5kkdsfront_mipi_raw_IdxMgr.so;SYMLINK=vendor/lib64/chagalls5kkdsfront_mipi_raw_IdxMgr.so
+vendor/lib64/mt6899/chagalls5kkdsfront_mipi_raw_tuning.so;SYMLINK=vendor/lib64/chagalls5kkdsfront_mipi_raw_tuning.so
 vendor/lib64/mt6899/goyaov13bultra_mipi_raw_IdxMgr.so;SYMLINK=vendor/lib64/goyaov13bultra_mipi_raw_IdxMgr.so
 vendor/lib64/mt6899/goyaov13bultra_mipi_raw_tuning.so;SYMLINK=vendor/lib64/goyaov13bultra_mipi_raw_tuning.so
 vendor/lib64/mt6899/goyaovx8000wide_mipi_raw_IdxMgr.so;SYMLINK=vendor/lib64/goyaovx8000wide_mipi_raw_IdxMgr.so
@@ -983,7 +991,7 @@ vendor/lib64/vendor.xiaomi.hardware.camera.mivimessage-V1-impl.so
 vendor/lib64/vendor.xiaomi.hardware.camera.mivimessage-V1-ndk.so
 vendor/lib64/vendor.xiaomi.hardware.camera.synthetic-V1-ndk.so
 vendor/lib64/vendor.xiaomi.hardware.camera.synthetic-impl.so
-vendor/lib64/vendor.xiaomi.hardware.display.mihwcextension-V1-ndk.so
+vendor/lib64/vendor.xiaomi.hardware.display.mihwcextension-V2-ndk.so
 vendor/lib64/vendor.xiaomi.hardware.postprocservice-V1-impl.so
 vendor/lib64/vendor.xiaomi.hardware.postprocservice-V1-ndk.so
 vendor/lib64/xiaomi.system.hypsys.common-V1-ndk.so
@@ -1411,7 +1419,7 @@ vendor/lib64/vendor.dolby.hardware.dms@2.0.so
 vendor/lib64/vpp_hdrmeta_handler_plugin.so
 
 # DRM (Widevine)
-vendor/apex/com.google.android.widevine.nonupdatable.apex
+vendor/apex/com.google.android.widevine.lazy.apex
 vendor/lib64/liboemcrypto.so
 
 # Fido
@@ -1623,7 +1631,7 @@ vendor/etc/slp_conf
 # Display - Dolby Vision - from OS4.0.0.7.XPTEUXM (chagall)
 vendor/bin/hw/vendor.dolby.media.c2-service-vision|dca7b2e1daacf60935ee6ba8d19e82c3b6d9883c|3403c99843797da747b679f9d140047aec2f76e5
 vendor/etc/init/vendor.dolby.media.c2-service-vision.rc|435f0abce6efbb5ddcf920be040efa93708a5aaf
-vendor/etc/dolby_vision.cfg|4b6f4ec2558e510779e3be798a213d2f556b387f
+vendor/etc/dolby_vision.cfg|97ae51909114365ca54d9d9d6519f5d9a44bfb4b
 vendor/lib64/c2.dolby.client.so|ee065cfbe7f0e222602c2942cbaa588414b663a4|260d8f243f9da0ae3398097c9fce44c6f60827e6
 vendor/lib64/c2.dolby.hevc.dec.so|8ae7412fbc468b739b07635679eef76f0afeda95|8724bf3bb8c2287f248e29d3c6715a8b558b5191
 vendor/lib64/c2.dolby.hevc.sec.dec.so|9417e939056e3003fe0ed2f73ef9e36eac3a35fb|793064094158be954a4518d00deb3db4b8013d3c
@@ -1702,14 +1710,10 @@ odm/lib64/libsecid.so
 odm/lib64/vendor.xiaomi.hardware.idmanager-V1-ndk.so
 vendor/lib64/vendor.xiaomi.hardware.misys.core-V1-ndk.so
 
-# Identity
-vendor/bin/hw/android.hardware.identity-service.mitee@5.0
-vendor/etc/init/android.hardware.identity@5.0-service.mitee.rc
-vendor/etc/permissions/android.hardware.identity_credential.mitee.xml
+# Misc
 vendor/etc/permissions/com.mediatek.hardware.vow.xml
 vendor/etc/permissions/com.mediatek.hardware.vow.gva.tflite.xml
 vendor/etc/permissions/com.mediatek.hardware.vow_dsp.xml
-vendor/etc/vintf/manifest/android.hardware.identity@5.0-service.mitee.xml
 
 # IMS
 system_ext/bin/vtservice
@@ -1824,12 +1828,10 @@ vendor/lib64/vendor.xiaomi.hardware.aidl.mtdservice-V1-ndk.so
 
 # Neural Networks
 system/etc/public.libraries-mtk.txt
-system_ext/lib64/libapuwareapusys.mtk.so
+system_ext/lib64/libaed.so
 system_ext/lib64/libapuwareapusys_v2.mtk.so
 system_ext/lib64/libapuwarehmp.mtk.so
-system_ext/lib64/libapuwareutils.mtk.so
 system_ext/lib64/libapuwareutils_v2.mtk.so
-system_ext/lib64/libapuwarexrp.mtk.so
 system_ext/lib64/libapuwarexrp_v2.mtk.so
 system_ext/lib64/libarmnn_ndk.mtk.so
 system_ext/lib64/libcmdl_ndk.mtk.so
@@ -1855,20 +1857,16 @@ system_ext/lib64/libmvpuop25_mtk_cv.mtk.so
 system_ext/lib64/libmvpuop25_mtk_nn.mtk.so
 system_ext/lib64/libmvpuop_mtk_cv.mtk.so
 system_ext/lib64/libmvpuop_mtk_nn.mtk.so
-system_ext/lib64/libneuron_graph_delegate.mtk.so
 system_ext/lib64/libneuronusdk_adapter.mtk.so;FIX_SONAME
 system_ext/lib64/libnir_neon_driver_ndk.mtk.so
 system_ext/lib64/libtflite_mtk.mtk.so
 system_ext/lib64/vendor.mediatek.hardware.apuware.apusys-V5-ndk.so
-system_ext/lib64/vendor.mediatek.hardware.apuware.apusys@1.0.so
 system_ext/lib64/vendor.mediatek.hardware.apuware.apusys@2.0.so
 system_ext/lib64/vendor.mediatek.hardware.apuware.apusys@2.1.so
 system_ext/lib64/vendor.mediatek.hardware.apuware.hmp@1.0.so
 system_ext/lib64/vendor.mediatek.hardware.apuware.utils-V1-ndk.so
-system_ext/lib64/vendor.mediatek.hardware.apuware.utils@1.0.so
 system_ext/lib64/vendor.mediatek.hardware.apuware.utils@2.0.so
 system_ext/lib64/vendor.mediatek.hardware.apuware.xrp-V1-ndk.so
-system_ext/lib64/vendor.mediatek.hardware.apuware.xrp@1.0.so
 system_ext/lib64/vendor.mediatek.hardware.apuware.xrp@2.0.so
 vendor/bin/hw/android.hardware.neuralnetworks-shim-service-mtk
 vendor/data/model/VEdynamic.dla
@@ -2243,7 +2241,7 @@ vendor/etc/vintf/manifest/android.hardware.tetheroffload-V1-service.xml
 # Touchfeature
 odm/bin/hw/vendor.xiaomi.hw.touchfeature-service
 odm/bin/toucheventcheck
-odm/bin/touch_report|ff69463e225490f6f9aea27bce1ae565ba1a9f32
+odm/bin/touch_report_debug:odm/bin/touch_report|ff69463e225490f6f9aea27bce1ae565ba1a9f32
 odm/etc/init.panel_info.sh
 odm/etc/init/vendor.xiaomi.hw.touchfeature-service.rc
 odm/etc/vintf/manifest/vendor.xiaomi.hw.touchfeature-service.xml

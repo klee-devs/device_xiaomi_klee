@@ -293,7 +293,11 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/lib64/android.hardware.audio.core-impl-mediatek.so': blob_fixup()
         .add_needed('libaudioutils_shim.so')
         .replace_needed('android.media.audio.common.types-V5-ndk.so', 'android.media.audio.common.types-V3-ndk.so')
-        .replace_needed('libaudio_aidl_conversion_common_ndk.so', 'libaudio_aidl_conversion_common_ndk_prebuilt.so'),
+        .replace_needed('libaudio_aidl_conversion_common_ndk.so', 'libaudio_aidl_conversion_common_ndk_prebuilt.so')
+        .binary_regex_replace(
+            b'_ZN7android8MonoPipeC1EmRKNS_12NBAIO_FormatEbb\x00',
+            b'_ZN7android8MonoPipeC1EmRKNS_12NBAIO_FormatEb\x00\x00',
+        ),
     'vendor/lib64/libaudio_aidl_conversion_common_ndk_prebuilt.so': blob_fixup()
         .replace_needed('android.media.audio.common.types-V5-ndk.so', 'android.media.audio.common.types-V3-ndk.so'),
     'vendor/lib64/hw/android.hardware.soundtrigger3-impl.so': blob_fixup()
@@ -329,7 +333,7 @@ blob_fixups: blob_fixups_user_type = {
     'system/framework/mediatek-telephony-common.jar': blob_fixup()
         .apktool_patch('blob-patches/MediatekTelephonyCommon'),
     'system_ext/priv-app/ImsService/ImsService.apk': blob_fixup()
-        .apktool_patch('patches/ImsService'),
+        .apktool_patch('blob-patches/ImsService'),
     'vendor/bin/mnld': blob_fixup()
         .replace_needed('libmnl.so', 'libmnld.so'),
     (
