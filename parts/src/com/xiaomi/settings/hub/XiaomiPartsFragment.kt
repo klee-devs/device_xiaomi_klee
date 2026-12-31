@@ -26,6 +26,7 @@ import com.android.settingslib.widget.SettingsBasePreferenceFragment
 import com.xiaomi.settings.R
 import com.xiaomi.settings.battery.ChargingControlActivity
 import com.xiaomi.settings.corecontrol.CoreControlActivity
+import com.xiaomi.settings.display.HbmActivity
 import com.xiaomi.settings.gamebar.GameBarSettingsActivity
 import com.xiaomi.settings.kernelmanager.KernelManagerActivity
 import com.xiaomi.settings.light.LightSettingsActivity
@@ -84,6 +85,11 @@ class XiaomiPartsFragment : SettingsBasePreferenceFragment() {
                 }
             }
         }
+
+        findPreference<Preference>(KEY_HBM)?.setOnPreferenceClickListener {
+            startActivity(Intent(context, HbmActivity::class.java))
+            true
+        }
     }
 
     companion object {
@@ -96,6 +102,7 @@ class XiaomiPartsFragment : SettingsBasePreferenceFragment() {
         private const val KEY_KERNEL_MANAGER = "parts_kernel_manager"
         private const val KEY_ZRAM_ENABLED = "parts_zram_enabled"
         private const val PROP_ZRAM_ENABLED = "persist.sys.xiaomi.zram_enabled"
+        private const val KEY_HBM = "parts_hbm"
         private const val TAG = "XiaomiParts"
     }
 }

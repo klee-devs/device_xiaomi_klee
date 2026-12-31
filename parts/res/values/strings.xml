@@ -184,7 +184,7 @@
     <string name="zram_enabled_title">ZRAM</string>
     <string name="zram_enabled_summary">Use compressed RAM as swap. Takes effect after reboot.</string>
 
-    <string name="xiaomi_parts_summary">Back Light, Game Bar, App Thermal Profiles, Touch Sampling, Charging Control, Core Control, ZRAM and Kernel Manager</string>
+    <string name="xiaomi_parts_summary">Back Light, Game Bar, App Thermal Profiles, Touch Sampling, Charging Control, Core Control, ZRAM, Kernel Manager and High Brightness Mode</string>
     <string name="parts_settings_category_title">a2FzaWgK</string>
 
     <!-- Kernel Manager -->
