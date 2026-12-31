@@ -26,6 +26,22 @@ class KernelRepository(context: Context) : KernelDataSource {
 
     override fun storedCpuMax(cluster: CpuCluster): Long? = prefs.wantCpuMax(cluster.id)
 
+    override fun storedGpuMin(): Long? = prefs.wantGpuMin()
+
+    override fun storedGpuMax(): Long? = prefs.wantGpuMax()
+
+    private fun CpuCluster.hardwareMin(): Long? =
+        frequencies.firstOrNull() ?: Sysfs.readLong(minPath)
+
+    private fun CpuCluster.hardwareMax(): Long? =
+        frequencies.lastOrNull() ?: Sysfs.readLong(maxPath)
+
+    private fun GpuInfo.hardwareMin(): Long? =
+        frequencies.firstOrNull() ?: Sysfs.readLong(minPath)?.div(1000)
+
+    private fun GpuInfo.hardwareMax(): Long? =
+        frequencies.lastOrNull() ?: Sysfs.readLong(maxPath)?.div(1000)
+
     override fun readGpuCurrent(gpu: GpuInfo): Long? = Sysfs.readLong(gpu.currentPath)?.div(1000)
 
     override fun readGpuUsage(gpu: GpuInfo): Int? {
@@ -110,9 +126,11 @@ class KernelRepository(context: Context) : KernelDataSource {
             gpu?.let(::captureGpuDefaults)
 
             clusters.forEach { cluster ->
-                if (prefs.wantCpuMin(cluster.id) == null || prefs.wantCpuMax(cluster.id) == null) {
-                    val min = Sysfs.readLong(cluster.minPath)
-                    val max = Sysfs.readLong(cluster.maxPath)
+                val storedMin = prefs.wantCpuMin(cluster.id)
+                val storedMax = prefs.wantCpuMax(cluster.id)
+                if (storedMin == null || storedMax == null) {
+                    val min = storedMin ?: cluster.hardwareMin()
+                    val max = storedMax ?: cluster.hardwareMax()
                     if (min != null && max != null) {
                         prefs.putWantCpu(cluster.id, min, max)
                     }
@@ -124,9 +142,11 @@ class KernelRepository(context: Context) : KernelDataSource {
                 }
             }
             gpu?.let { info ->
-                if (prefs.wantGpuMin() == null || prefs.wantGpuMax() == null) {
-                    val min = Sysfs.readLong(info.minPath)?.div(1000)
-                    val max = Sysfs.readLong(info.maxPath)?.div(1000)
+                val storedMin = prefs.wantGpuMin()
+                val storedMax = prefs.wantGpuMax()
+                if (storedMin == null || storedMax == null) {
+                    val min = storedMin ?: info.hardwareMin()
+                    val max = storedMax ?: info.hardwareMax()
                     if (min != null && max != null) {
                         prefs.putWantGpu(min, max)
                     }
@@ -141,8 +161,8 @@ class KernelRepository(context: Context) : KernelDataSource {
         var firstFailure: WriteResult.Failure? = null
 
         clusters.forEach { cluster ->
-            val min = prefs.defaultCpuMin(cluster.id)
-            val max = prefs.defaultCpuMax(cluster.id)
+            val min = cluster.hardwareMin() ?: prefs.defaultCpuMin(cluster.id)
+            val max = cluster.hardwareMax() ?: prefs.defaultCpuMax(cluster.id)
             if (min != null && max != null) {
                 changed = true
                 val result = applyCpuRange(cluster, min, max)
@@ -160,8 +180,8 @@ class KernelRepository(context: Context) : KernelDataSource {
         }
 
         gpu?.let { info ->
-            val min = prefs.defaultGpuMin()
-            val max = prefs.defaultGpuMax()
+            val min = info.hardwareMin() ?: prefs.defaultGpuMin()
+            val max = info.hardwareMax() ?: prefs.defaultGpuMax()
             if (min != null && max != null) {
                 changed = true
                 val result = applyGpuRange(info, min, max)
@@ -177,7 +197,10 @@ class KernelRepository(context: Context) : KernelDataSource {
         return firstFailure ?: WriteResult.Success
     }
 
-    override fun hasDefaults(): Boolean = prefs.hasAnyDefaults()
+    override fun hasDefaults(): Boolean =
+        clusters.any { it.frequencies.size >= 2 } ||
+            (gpu?.frequencies?.size ?: 0) >= 2 ||
+            prefs.hasAnyDefaults()
 
     fun applyStored(): WriteResult {
         if (!prefs.applyOnBoot) {
@@ -187,8 +210,8 @@ class KernelRepository(context: Context) : KernelDataSource {
         var firstFailure: WriteResult.Failure? = null
 
         clusters.forEach { cluster ->
-            val min = prefs.wantCpuMin(cluster.id)
-            val max = prefs.wantCpuMax(cluster.id)
+            val min = prefs.wantCpuMin(cluster.id) ?: cluster.hardwareMin()
+            val max = prefs.wantCpuMax(cluster.id) ?: cluster.hardwareMax()
             if (min != null && max != null) {
                 val result = applyCpuRange(cluster, min, max)
                 if (result is WriteResult.Failure && firstFailure == null) {
@@ -204,8 +227,8 @@ class KernelRepository(context: Context) : KernelDataSource {
         }
 
         gpu?.let { info ->
-            val min = prefs.wantGpuMin()
-            val max = prefs.wantGpuMax()
+            val min = prefs.wantGpuMin() ?: info.hardwareMin()
+            val max = prefs.wantGpuMax() ?: info.hardwareMax()
             if (min != null && max != null) {
                 val result = applyGpuRange(info, min, max)
                 if (result is WriteResult.Failure && firstFailure == null) {
@@ -225,16 +248,16 @@ class KernelRepository(context: Context) : KernelDataSource {
     private fun captureCpuDefaults(cluster: CpuCluster) {
         prefs.putDefaultCpuIfAbsent(
             id = cluster.id,
-            min = Sysfs.readLong(cluster.minPath),
-            max = Sysfs.readLong(cluster.maxPath),
+            min = cluster.hardwareMin(),
+            max = cluster.hardwareMax(),
             governor = Sysfs.readText(cluster.governorPath),
         )
     }
 
     private fun captureGpuDefaults(gpu: GpuInfo) {
         prefs.putDefaultGpuIfAbsent(
-            min = Sysfs.readLong(gpu.minPath)?.div(1000),
-            max = Sysfs.readLong(gpu.maxPath)?.div(1000),
+            min = gpu.hardwareMin(),
+            max = gpu.hardwareMax(),
         )
     }
 

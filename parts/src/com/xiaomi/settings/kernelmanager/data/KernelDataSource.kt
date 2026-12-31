@@ -11,6 +11,8 @@ interface KernelDataSource {
     fun readCpuGovernor(cluster: CpuCluster): String?
     fun storedCpuMin(cluster: CpuCluster): Long?
     fun storedCpuMax(cluster: CpuCluster): Long?
+    fun storedGpuMin(): Long?
+    fun storedGpuMax(): Long?
 
     fun readGpuCurrent(gpu: GpuInfo): Long?
     fun readGpuUsage(gpu: GpuInfo): Int?

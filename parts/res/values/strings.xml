@@ -201,7 +201,7 @@
     <string name="apply_on_boot_summary">Reapply your saved CPU and GPU settings after every reboot</string>
     <string name="reset_to_defaults">Reset to defaults</string>
     <string name="reset_dialog_title">Reset to defaults?</string>
-    <string name="reset_dialog_text">Restore the values captured before your first change.</string>
+    <string name="reset_dialog_text">Restore hardware minimum and maximum frequencies.</string>
     <string name="reset">Reset</string>
     <string name="cancel">Cancel</string>
     <string name="frequency_range_error">Minimum frequency cannot exceed maximum</string>

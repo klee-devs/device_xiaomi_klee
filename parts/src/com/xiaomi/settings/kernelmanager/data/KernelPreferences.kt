@@ -7,6 +7,28 @@ class KernelPreferences(context: Context) {
     private val prefs: SharedPreferences = context.createDeviceProtectedStorageContext()
         .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    init {
+        migrateIfNeeded()
+    }
+
+    private fun migrateIfNeeded() {
+        if (prefs.getInt(KEY_SCHEMA, 1) >= SCHEMA_VERSION) return
+        // Older builds captured live, already-throttled sysfs limits as the
+        // user's saved/default range. Drop those so the next read uses the
+        // full hardware frequency table.
+        val editor = prefs.edit()
+        prefs.all.keys
+            .filter { key ->
+                key.startsWith("want_min_") || key.startsWith("want_max_") ||
+                    key.startsWith("default_min_") || key.startsWith("default_max_") ||
+                    key == KEY_WANT_GPU_MIN || key == KEY_WANT_GPU_MAX ||
+                    key == KEY_DEFAULT_GPU_MIN || key == KEY_DEFAULT_GPU_MAX
+            }
+            .forEach { editor.remove(it) }
+        editor.putInt(KEY_SCHEMA, SCHEMA_VERSION)
+        editor.apply()
+    }
+
     var applyOnBoot: Boolean
         get() = prefs.getBoolean(KEY_APPLY_ON_BOOT, false)
         set(value) {
@@ -23,7 +45,7 @@ class KernelPreferences(context: Context) {
         prefs.edit()
             .putLong("want_min_$id", min)
             .putLong("want_max_$id", max)
-            .commit()
+            .apply()
     }
 
     fun putWantCpuGovernor(id: String, governor: String) {
@@ -87,6 +109,8 @@ class KernelPreferences(context: Context) {
 
     private companion object {
         const val PREFS_NAME = "kernel_manager"
+        const val KEY_SCHEMA = "schema_version"
+        const val SCHEMA_VERSION = 2
         const val KEY_APPLY_ON_BOOT = "apply_on_boot"
         const val KEY_WANT_GPU_MIN = "want_gpu_min"
         const val KEY_WANT_GPU_MAX = "want_gpu_max"

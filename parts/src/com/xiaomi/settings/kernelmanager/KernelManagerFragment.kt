@@ -147,8 +147,10 @@ class KernelManagerFragment : SettingsBasePreferenceFragment() {
         val storedMax = repository.storedCpuMax(cluster)
         val liveMin = repository.readCpuMin(cluster)
         val liveMax = repository.readCpuMax(cluster)
-        val initialMin = if (storedMin != null && storedMax != null) storedMin else liveMin
-        val initialMax = if (storedMin != null && storedMax != null) storedMax else liveMax
+        // Default to the hardware endpoints from the OPP table, not the live
+        // scaling limits, which thermal/power HAL may already have throttled.
+        val initialMin = storedMin ?: frequencies.firstOrNull() ?: liveMin
+        val initialMax = storedMax ?: frequencies.lastOrNull() ?: liveMax
 
         val minPref = SliderPreference(context).apply {
             key = "cpu_${cluster.id}_min"
@@ -273,8 +275,10 @@ class KernelManagerFragment : SettingsBasePreferenceFragment() {
             else -> null
         }
         val sliderMax = (frequencies.size - 1).coerceAtLeast(1)
-        val initialMin = repository.readGpuMin(gpu)
-        val initialMax = repository.readGpuMax(gpu)
+        val storedMin = repository.storedGpuMin()
+        val storedMax = repository.storedGpuMax()
+        val initialMin = storedMin ?: frequencies.firstOrNull() ?: repository.readGpuMin(gpu)
+        val initialMax = storedMax ?: frequencies.lastOrNull() ?: repository.readGpuMax(gpu)
 
         val minPref = SliderPreference(context).apply {
             key = "gpu_min"
