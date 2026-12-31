@@ -1747,7 +1747,7 @@ vendor/etc/init/init.vtservice_aidl.rc
 vendor/etc/init/volte_clientapi_ua.rc
 vendor/lib64/hw/vendor.mediatek.hardware.videotelephony-impl.so
 vendor/lib64/vendor.mediatek.hardware.clientapi-V1-ndk.so
-vendor/lib64/vendor.mediatek.hardware.videotelephony-V1-ndk.so;MODULE_SUFFIX=_vendor
+vendor/lib64/vendor.mediatek.hardware.videotelephony-V1-ndk.so;MODULE_SUFFIX=-vendor
 
 # Init modules
 vendor/bin/init.insmod.sh
@@ -2066,7 +2066,6 @@ vendor/lib64/vendor.mediatek.hardware.pq_aidl-V4-ndk.so
 vendor/lib64/vendor.mediatek.hardware.pq_aidl-V7-ndk.so
 
 # Public libraries
-system/etc/public.libraries-mtk.txt
 vendor/etc/public.libraries.txt
 
 # Radio
