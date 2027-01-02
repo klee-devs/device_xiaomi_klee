@@ -55,3 +55,4 @@ r_dir_file(system_app, sysfs_gpu)
 allow system_app sysfs_gpu:file rw_file_perms;
 allow system_app sysfs_ged:dir search;
 allow system_app sysfs_ged:file r_file_perms;
+allow system_app proc_gpufreqv2:dir search;

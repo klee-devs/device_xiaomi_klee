@@ -31,6 +31,7 @@ data class GpuInfo(
     val maxPath: String,
     val frequencies: List<Long>,
     val writable: Boolean,
+    val minAdjustable: Boolean,
 )
 
 data class KernelConfig(
@@ -138,6 +139,8 @@ object KernelConfigLoader {
             ?: "$node/available_frequencies"
         val multiplier = parser.getAttributeValue(null, "frequencyMultiplier")
             ?.trim()?.toLongOrNull()?.takeIf { it > 0 } ?: 1L
+        val minAdjustable = parser.getAttributeValue(null, "minAdjustable")
+            ?.trim()?.lowercase() != "false"
 
         val configValues = parser.getAttributeValue(null, "values")
             ?.split(',')
@@ -155,6 +158,11 @@ object KernelConfigLoader {
             .distinct()
             .sorted()
 
+        // When the kernel ignores min_freq, only max_freq needs to be
+        // writable for the GPU controls to work.
+        val writable = (!minAdjustable || Sysfs.isWritable(minPath)) &&
+            Sysfs.isWritable(maxPath)
+
         return GpuInfo(
             node = node,
             currentPath = currentNode,
@@ -162,7 +170,8 @@ object KernelConfigLoader {
             minPath = minPath,
             maxPath = maxPath,
             frequencies = kernelValues.ifEmpty { configValues },
-            writable = Sysfs.isWritable(minPath) && Sysfs.isWritable(maxPath),
+            writable = writable,
+            minAdjustable = minAdjustable,
         )
     }
 
@@ -242,6 +251,12 @@ object KernelConfigLoader {
             "/sys/kernel/ged/hal/gpu_loading",
         ).firstOrNull { File(it).exists() }
 
+        // MediaTek's Mali devfreq governor only applies max_freq as a
+        // thermal ceiling; min_freq is ignored by gpufreq.
+        val minAdjustable = !File("/proc/gpufreqv2/fix_target_opp_index").exists()
+        val writable = (!minAdjustable || Sysfs.isWritable("$node/min_freq")) &&
+            Sysfs.isWritable("$node/max_freq")
+
         return GpuInfo(
             node = node,
             currentPath = "$node/cur_freq",
@@ -253,7 +268,8 @@ object KernelConfigLoader {
                 .filter { it > 0 }
                 .distinct()
                 .sorted(),
-            writable = Sysfs.isWritable("$node/min_freq") && Sysfs.isWritable("$node/max_freq"),
+            writable = writable,
+            minAdjustable = minAdjustable,
         )
     }
 

@@ -277,23 +277,31 @@ class KernelManagerFragment : SettingsBasePreferenceFragment() {
         val sliderMax = (frequencies.size - 1).coerceAtLeast(1)
         val storedMin = repository.storedGpuMin()
         val storedMax = repository.storedGpuMax()
-        val initialMin = storedMin ?: frequencies.firstOrNull() ?: repository.readGpuMin(gpu)
+        val initialMin = if (gpu.minAdjustable) {
+            storedMin ?: frequencies.firstOrNull() ?: repository.readGpuMin(gpu)
+        } else {
+            frequencies.firstOrNull() ?: repository.readGpuMin(gpu)
+        }
         val initialMax = storedMax ?: frequencies.lastOrNull() ?: repository.readGpuMax(gpu)
 
-        val minPref = SliderPreference(context).apply {
-            key = "gpu_min"
-            title = getString(R.string.minimum_frequency)
-            isPersistent = false
-            isEnabled = controlsEnabled
-            setMin(0)
-            setMax(sliderMax)
-            sliderIncrement = 1
-            setTickVisible(false)
-            setLabelFormater(LabelFormatter { value ->
-                val index = value.roundToInt()
-                if (index in frequencies.indices) formatFrequency(frequencies[index]) else ""
-            })
-            summary = supportingText ?: getString(R.string.unavailable)
+        val minPref = if (gpu.minAdjustable) {
+            SliderPreference(context).apply {
+                key = "gpu_min"
+                title = getString(R.string.minimum_frequency)
+                isPersistent = false
+                isEnabled = controlsEnabled
+                setMin(0)
+                setMax(sliderMax)
+                sliderIncrement = 1
+                setTickVisible(false)
+                setLabelFormater(LabelFormatter { value ->
+                    val index = value.roundToInt()
+                    if (index in frequencies.indices) formatFrequency(frequencies[index]) else ""
+                })
+                summary = supportingText ?: getString(R.string.unavailable)
+            }
+        } else {
+            null
         }
 
         val maxPref = SliderPreference(context).apply {
@@ -322,14 +330,14 @@ class KernelManagerFragment : SettingsBasePreferenceFragment() {
         )
         gpuHolder = holder
 
-        minPref.setOnPreferenceChangeListener { _, newValue ->
+        minPref?.setOnPreferenceChangeListener { _, newValue ->
             onGpuMinChanged(holder, newValue)
         }
         maxPref.setOnPreferenceChangeListener { _, newValue ->
             onGpuMaxChanged(holder, newValue)
         }
 
-        category.addPreference(minPref)
+        minPref?.let { category.addPreference(it) }
         category.addPreference(maxPref)
 
         syncGpuControls(holder, initialMin, initialMax)
@@ -372,23 +380,25 @@ class KernelManagerFragment : SettingsBasePreferenceFragment() {
     private fun syncGpuControls(holder: GpuHolder, minKhz: Long?, maxKhz: Long?) {
         val frequencies = holder.gpu.frequencies
         if (frequencies.size >= 2) {
-            var minIndex = nearestIndex(frequencies, minKhz ?: frequencies.first())
             var maxIndex = nearestIndex(frequencies, maxKhz ?: frequencies.last())
-            if (minIndex > maxIndex) {
-                val temp = minIndex
-                minIndex = maxIndex
-                maxIndex = temp
+            holder.minPref?.let { minPref ->
+                var minIndex = nearestIndex(frequencies, minKhz ?: frequencies.first())
+                if (minIndex > maxIndex) {
+                    val temp = minIndex
+                    minIndex = maxIndex
+                    maxIndex = temp
+                }
+                minPref.value = minIndex
+                minPref.summary = holder.supportingText
+                    ?: formatFrequency(frequencies[minIndex])
             }
-            holder.minPref.value = minIndex
             holder.maxPref.value = maxIndex
-            holder.minPref.summary = holder.supportingText
-                ?: formatFrequency(frequencies[minIndex])
             holder.maxPref.summary = holder.supportingText
                 ?: formatFrequency(frequencies[maxIndex])
         } else {
             val text = holder.supportingText
                 ?: getString(R.string.frequency_list_unavailable)
-            holder.minPref.summary = text
+            holder.minPref?.summary = text
             holder.maxPref.summary = text
         }
     }
@@ -460,6 +470,7 @@ class KernelManagerFragment : SettingsBasePreferenceFragment() {
 
     private fun onGpuMinChanged(holder: GpuHolder, newValue: Any?): Boolean {
         val frequencies = holder.gpu.frequencies
+        val minPref = holder.minPref ?: return false
         if (!holder.gpu.writable || frequencies.size < 2) return false
         val newIndex = (newValue as? Int)?.coerceIn(0, frequencies.lastIndex) ?: return false
         val maxIndex = holder.maxPref.value.coerceIn(0, frequencies.lastIndex)
@@ -469,7 +480,7 @@ class KernelManagerFragment : SettingsBasePreferenceFragment() {
             toast(getString(R.string.frequency_range_error))
             return false
         }
-        if (holder.supportingText == null) holder.minPref.summary = formatFrequency(min)
+        if (holder.supportingText == null) minPref.summary = formatFrequency(min)
         commitGpuRange(holder, min, max)
         return true
     }
@@ -478,8 +489,8 @@ class KernelManagerFragment : SettingsBasePreferenceFragment() {
         val frequencies = holder.gpu.frequencies
         if (!holder.gpu.writable || frequencies.size < 2) return false
         val newIndex = (newValue as? Int)?.coerceIn(0, frequencies.lastIndex) ?: return false
-        val minIndex = holder.minPref.value.coerceIn(0, frequencies.lastIndex)
-        val min = frequencies[minIndex]
+        val minIndex = holder.minPref?.value?.coerceIn(0, frequencies.lastIndex) ?: 0
+        val min = if (holder.gpu.minAdjustable) frequencies[minIndex] else frequencies.first()
         val max = frequencies[newIndex]
         if (max < min) {
             toast(getString(R.string.frequency_range_error))
@@ -597,7 +608,7 @@ class KernelManagerFragment : SettingsBasePreferenceFragment() {
         val gpu: GpuInfo,
         val currentPref: Preference,
         val usagePref: Preference?,
-        val minPref: SliderPreference,
+        val minPref: SliderPreference?,
         val maxPref: SliderPreference,
         val supportingText: String?,
     )

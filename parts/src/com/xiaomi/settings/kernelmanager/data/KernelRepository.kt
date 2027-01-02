@@ -63,12 +63,10 @@ class KernelRepository(context: Context) : KernelDataSource {
 
         captureCpuDefaults(cluster)
         val currentMin = Sysfs.readLong(cluster.minPath)
-        val currentMax = Sysfs.readLong(cluster.maxPath)
         val result = applyRange(
             minPath = cluster.minPath,
             maxPath = cluster.maxPath,
             currentMin = currentMin,
-            currentMax = currentMax,
             desiredMin = min,
             desiredMax = max,
         )
@@ -92,10 +90,20 @@ class KernelRepository(context: Context) : KernelDataSource {
     }
 
     override fun applyGpuRange(gpu: GpuInfo, min: Long, max: Long): WriteResult {
-        if (min > max) {
+        // Kernels whose devfreq governor ignores min_freq only use max_freq.
+        // Normalize the stored floor to the hardware minimum so stale saved
+        // values cannot block writes or get applied to min_freq.
+        val effectiveMin = if (gpu.minAdjustable) {
+            min
+        } else {
+            gpu.frequencies.firstOrNull() ?: min
+        }
+        if (effectiveMin > max) {
             return WriteResult.Failure("Minimum frequency cannot exceed maximum.")
         }
-        if (gpu.frequencies.isNotEmpty() && (min !in gpu.frequencies || max !in gpu.frequencies)) {
+        if (gpu.frequencies.isNotEmpty() &&
+            (effectiveMin !in gpu.frequencies || max !in gpu.frequencies)
+        ) {
             return WriteResult.Failure("Selected frequency is not available.")
         }
         if (!gpu.writable) {
@@ -103,18 +111,16 @@ class KernelRepository(context: Context) : KernelDataSource {
         }
 
         captureGpuDefaults(gpu)
-        val currentMin = Sysfs.readLong(gpu.minPath)
-        val currentMax = Sysfs.readLong(gpu.maxPath)
+        val currentMin = if (gpu.minAdjustable) Sysfs.readLong(gpu.minPath) else null
         val result = applyRange(
-            minPath = gpu.minPath,
+            minPath = if (gpu.minAdjustable) gpu.minPath else null,
             maxPath = gpu.maxPath,
             currentMin = currentMin,
-            currentMax = currentMax,
-            desiredMin = min * 1000,
+            desiredMin = effectiveMin * 1000,
             desiredMax = max * 1000,
         )
         if (result == WriteResult.Success) {
-            prefs.putWantGpu(min, max)
+            prefs.putWantGpu(effectiveMin, max)
         }
         return result
     }
@@ -262,10 +268,9 @@ class KernelRepository(context: Context) : KernelDataSource {
     }
 
     private fun applyRange(
-        minPath: String,
+        minPath: String?,
         maxPath: String,
         currentMin: Long?,
-        currentMax: Long?,
         desiredMin: Long,
         desiredMax: Long,
     ): WriteResult {
@@ -273,21 +278,24 @@ class KernelRepository(context: Context) : KernelDataSource {
             return WriteResult.Failure("Minimum frequency cannot exceed maximum.")
         }
 
+        // Always write the user's request. The live scaling_max_freq/max_freq
+        // values can be lower than the stored request while thermal or power
+        // QoS constraints are active, so comparing against them would skip
+        // writes and leave an old, higher request behind.
         val writes = mutableListOf<Pair<String, Long>>()
+        val lowerFloorFirst = minPath != null &&
+            (currentMin == null || desiredMax < currentMin)
 
-        // Raise the ceiling before raising the floor.
-        if (currentMax == null || desiredMax > currentMax) {
+        if (lowerFloorFirst) {
+            // Lower the floor before dropping the ceiling below the old floor.
+            writes += minPath!! to desiredMin
             writes += maxPath to desiredMax
-        }
-
-        // Move the floor while the ceiling is guaranteed to be high enough.
-        if (currentMin == null || desiredMin != currentMin) {
-            writes += minPath to desiredMin
-        }
-
-        // Lower the ceiling after the floor has been lowered.
-        if (currentMax != null && desiredMax != currentMax && writes.none { it.first == maxPath }) {
+        } else {
+            // Raise the ceiling before raising the floor.
             writes += maxPath to desiredMax
+            if (minPath != null) {
+                writes += minPath to desiredMin
+            }
         }
 
         for ((path, value) in writes) {
